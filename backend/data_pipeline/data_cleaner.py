@@ -3,6 +3,7 @@ Data Cleaning and Preprocessing Pipeline for OpenSource Finder
 Strips markdown noise, normalizes text, and performs section-aware semantic chunking.
 """
 
+import html
 import json
 import re
 from pathlib import Path
@@ -12,6 +13,19 @@ from bs4 import BeautifulSoup
 
 from backend.config import PROCESSED_REPOS_FILE as PROCESSED_FILE
 from backend.config import RAW_REPOS_FILE as RAW_DATA_PATH
+
+# Markdown code: fenced blocks (``` or ~~~) and inline `code` spans
+CODE_SPAN = re.compile(r"```[\s\S]*?```|~~~[\s\S]*?~~~|`[^`\n]+`")
+
+# HTML elements whose content the HTML parser hides from get_text(). If one is left
+# unclosed, everything after it disappears from the cleaned README.
+RAW_TEXT_BLOCK = re.compile(r"<(script|style|template)\b[^>]*>[\s\S]*?</\1\s*>", re.IGNORECASE)
+RAW_TEXT_TAG = re.compile(r"</?(?:script|style|template)\b[^>]*>", re.IGNORECASE)
+
+
+def _escape_html(match: re.Match) -> str:
+    """Escape < and > so the HTML parser keeps code as literal text (get_text() turns them back)."""
+    return match.group(0).replace("<", "&lt;").replace(">", "&gt;")
 
 
 def clean_markdown(text: Optional[str]) -> str:
@@ -26,18 +40,26 @@ def clean_markdown(text: Optional[str]) -> str:
     text = re.sub(r"\[\!\[.*?\]\(.*?\)\]\(.*?\)", "", text)
     text = re.sub(r"\!\[.*?\]\(.*?\)", "", text)
 
-    # 3. Strip HTML tags using BeautifulSoup for robust handling
+    # 3. Protect code: tags written inside code (e.g. `<script>`) are text, not HTML
+    text = CODE_SPAN.sub(_escape_html, text)
+
+    # 4. Drop <script>/<style>/<template> blocks, then any unclosed leftover tag,
+    #    so no stray opening tag can hide the rest of the README
+    text = RAW_TEXT_BLOCK.sub(" ", text)
+    text = RAW_TEXT_TAG.sub(" ", text)
+
+    # 5. Strip HTML tags using BeautifulSoup for robust handling
     try:
         soup = BeautifulSoup(text, "html.parser")
         text = soup.get_text(separator=" ")
     except Exception:
-        text = re.sub(r"<[^>]+>", " ", text)
+        text = html.unescape(re.sub(r"<[^>]+>", " ", text))
 
-    # 4. Remove standalone URLs (keep anchor text if in [text](url))
+    # 6. Remove standalone URLs (keep anchor text if in [text](url))
     text = re.sub(r"\[([^\]]+)\]\((?:https?://[^\)]+)\)", r"\1", text)
     text = re.sub(r"https?://\S+", "", text)
 
-    # 5. Remove common boilerplate sections (e.g. License, Contributors, Sponsor)
+    # 7. Remove common boilerplate sections (e.g. License, Contributors, Sponsor)
     boilerplate_patterns = [
         r"(?i)##\s+license[\s\S]*?(?=\n##|\Z)",
         r"(?i)##\s+contributors?[\s\S]*?(?=\n##|\Z)",
@@ -48,7 +70,7 @@ def clean_markdown(text: Optional[str]) -> str:
     for pattern in boilerplate_patterns:
         text = re.sub(pattern, "", text)
 
-    # 6. Normalize whitespace: reduce consecutive spaces and blank lines
+    # 8. Normalize whitespace: reduce consecutive spaces and blank lines
     text = re.sub(r"[ \t]+", " ", text)
     text = re.sub(r"\n\s*\n+", "\n\n", text)
 

@@ -1,4 +1,4 @@
 """
-Offline data pipeline: collect repositories (GitHub API, web scraper, web crawler)
+Offline data pipeline: collect repositories from the GitHub REST API
 and clean them into data/processed/clean_repositories.jsonl.
 """

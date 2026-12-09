@@ -8,7 +8,6 @@ __pycache__/
 
 # Generated data (rebuild with: python scripts/build_indexes.py)
 data/indices/
-data/crawler/
 data/cache/
 
 # OS files

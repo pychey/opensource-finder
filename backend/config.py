@@ -25,7 +25,6 @@ RAW_DIR = DATA_DIR / "raw"                  # collected GitHub data (input)
 PROCESSED_DIR = DATA_DIR / "processed"      # cleaned + chunked data
 INDICES_DIR = DATA_DIR / "indices"          # generated search indexes
 EVALUATION_DIR = DATA_DIR / "evaluation"    # test queries, qrels, results
-CRAWLER_DIR = DATA_DIR / "crawler"          # web crawler output
 
 # ---------------------------------------------------------------------------
 # Data files
@@ -44,8 +43,6 @@ WEB_GRAPH_FILE = INDICES_DIR / "web_graph.json"
 TEST_QUERIES_FILE = EVALUATION_DIR / "test_queries.json"
 QRELS_FILE = EVALUATION_DIR / "ground_truth_qrels.json"
 BENCHMARK_RESULTS_FILE = EVALUATION_DIR / "benchmark_results.json"
-
-CRAWL_GRAPH_FILE = CRAWLER_DIR / "crawl_graph.json"
 
 # ---------------------------------------------------------------------------
 # Web app

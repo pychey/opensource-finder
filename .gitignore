@@ -1,5 +1,16 @@
+# Python
 .venv/
 __pycache__/
-.env
 *.pyc
+
+# Secrets (copy .env.example to .env)
+.env
+
+# Generated data (rebuild with: python scripts/build_indexes.py)
+data/indices/
+data/crawler/
+data/cache/
+
+# OS files
 .DS_Store
+Thumbs.db

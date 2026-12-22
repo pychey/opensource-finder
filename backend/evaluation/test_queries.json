@@ -1,0 +1,69 @@
+
+{
+  "queries": [
+    {
+      "query": "react firebase",
+      "relevant_repositories": {
+        "nhost/nhost": 2,
+        "appwrite/appwrite": 1
+      }
+    },
+    {
+      "query": "beginner friendly flutter app",
+      "relevant_repositories": {
+        "flutter/flutter": 2,
+        "jonataslaw/getx": 1
+      }
+    },
+    {
+      "query": "machine learning python",
+      "relevant_repositories": {
+        "scikit-learn/scikit-learn": 2,
+        "tensorflow/tensorflow": 2,
+        "huggingface/transformers": 2,
+        "pytorch/pytorch": 2,
+        "keras-team/keras": 2,
+        "ray-project/ray": 1
+      }
+    },
+    {
+      "query": "React admin dashboard and internal tools",
+      "relevant_repositories": {
+        "refinedev/refine": 2,
+        "appsmithorg/appsmith": 2
+      }
+    },
+    {
+      "query": "open source API development and testing tools",
+      "relevant_repositories": {
+        "hoppscotch/hoppscotch": 2,
+        "httpie/cli": 2,
+        "usebruno/bruno": 2,
+        "hiteshchoudhary/apihub": 1
+      }
+    },
+    {
+      "query": "cross platform mobile application framework",
+      "relevant_repositories": {
+        "flutter/flutter": 2,
+        "react/react-native": 2,
+        "expo/expo": 2,
+        "framework7io/framework7": 2,
+        "Tencent/Hippy": 2
+      }
+    },
+    {
+      "query": "Go backend application with clean architecture",
+      "relevant_repositories": {
+        "amitshekhariitbhu/go-backend-clean-architecture": 2
+      }
+    },
+    {
+      "query": "command line HTTP client for API requests",
+      "relevant_repositories": {
+        "httpie/cli": 2,
+        "httpie/http-prompt": 2
+      }
+    }
+  ]
+}

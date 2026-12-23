@@ -34,8 +34,8 @@ class TFIDFRetrieval:
             document_frequency = len(postings)
 
             self.idf[term] = math.log(
-                (self.total_documents + 1) / (document_frequency + 1)
-            ) + 1
+                self.total_documents / document_frequency
+            )
 
         # Precalculate document TF-IDF vectors and their lengths
         self.document_vectors = {}
@@ -63,8 +63,8 @@ class TFIDFRetrieval:
         return processed_tokens
 
     def calculate_tf(self, frequency):
-        """Use logarithmic term frequency weighting."""
-        return 1 + math.log(frequency)
+        """Use raw term frequency"""
+        return frequency
 
     def build_document_vectors(self):
         """Build a TF-IDF vector for every repository."""

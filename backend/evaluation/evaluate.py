@@ -22,19 +22,18 @@ TOP_K = 10
 
 
 def precision_at_k(results, relevant, k):
-    """Calculate Precision@K."""
+
+    if k <= 0:
+        return 0.0
 
     retrieved = [doc_id for doc_id, score in results[:k]]
-
-    if not retrieved:
-        return 0.0
 
     relevant_count = sum(
         1 for doc_id in retrieved
         if relevant.get(doc_id, 0) > 0
     )
 
-    return relevant_count / len(retrieved)
+    return relevant_count / k
 
 
 def recall_at_k(results, relevant, k):
@@ -67,8 +66,7 @@ def f1_score(precision, recall):
     return 2 * precision * recall / (precision + recall)
 
 
-def average_precision(results, relevant, k):
-    """Calculate Average Precision@K."""
+def average_precision(results, relevant):
 
     total_relevant = sum(
         1 for grade in relevant.values()
@@ -78,17 +76,15 @@ def average_precision(results, relevant, k):
     if total_relevant == 0:
         return 0.0
 
-    retrieved = [doc_id for doc_id, score in results[:k]]
-
     relevant_found = 0
     precision_sum = 0.0
 
-    for rank, doc_id in enumerate(retrieved, start=1):
+    for rank, (doc_id, score) in enumerate(results, start=1):
         if relevant.get(doc_id, 0) > 0:
             relevant_found += 1
             precision_sum += relevant_found / rank
 
-    return precision_sum / min(total_relevant, k)
+    return precision_sum / total_relevant
 
 
 def dcg(results, relevant, k):
@@ -132,27 +128,32 @@ def ndcg_at_k(results, relevant, k):
 
 
 def get_relevant_doc_ids(model, relevant):
-    """Map relevant repository names to the model's document IDs."""
+    """Map repository names to document IDs without losing missing judgments."""
+
+    name_to_id = {}
+
+    if isinstance(model.documents, list):
+        for index, document in enumerate(model.documents):
+            full_name = document["full_name"].lower()
+            name_to_id[full_name] = index
+
+    else:
+        for doc_id, document in model.documents.items():
+            full_name = document["full_name"].lower()
+            name_to_id[full_name] = doc_id
 
     relevant_doc_ids = {}
 
-    # DenseRetrieval stores documents in a list.
-    if isinstance(model.documents, list):
+    for full_name, grade in relevant.items():
+        normalized_name = full_name.lower()
 
-        for index, document in enumerate(model.documents):
-            full_name = document["full_name"]
+        if normalized_name in name_to_id:
+            doc_id = name_to_id[normalized_name]
+        else:
+            # Keep missing repositories in evaluation denominators.
+            doc_id = f"__missing__{normalized_name}"
 
-            if full_name in relevant:
-                relevant_doc_ids[index] = relevant[full_name]
-
-    # TF-IDF and BM25 store documents in dictionaries.
-    else:
-
-        for doc_id, document in model.documents.items():
-            full_name = document["full_name"]
-
-            if full_name in relevant:
-                relevant_doc_ids[doc_id] = relevant[full_name]
+        relevant_doc_ids[doc_id] = grade
 
     return relevant_doc_ids
 
@@ -176,7 +177,10 @@ def evaluate_model(model, queries, model_name):
         query = item["query"]
         relevant = item["relevant_repositories"]
 
-        results = model.search(query, top_k=TOP_K)
+        results = model.search(
+            query,
+            top_k=len(model.documents)
+        )
 
         relevant_doc_ids = get_relevant_doc_ids(
             model, relevant
@@ -193,7 +197,7 @@ def evaluate_model(model, queries, model_name):
         f1 = f1_score(precision, recall)
 
         ap = average_precision(
-            results, relevant_doc_ids, TOP_K
+            results, relevant_doc_ids
         )
 
         ndcg = ndcg_at_k(

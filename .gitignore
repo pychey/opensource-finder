@@ -1,15 +1,14 @@
-# Python
-.venv/
 __pycache__/
-*.pyc
+*.py[cod]
 
-# Secrets (copy .env.example to .env)
+.venv/
+.venv312/
+venv/
+
 .env
 
-# Generated data (rebuild with: python scripts/build_indexes.py)
-data/indices/
-data/cache/
+data/chroma_db/
+*.npy
 
-# OS files
 .DS_Store
-Thumbs.db
+data/

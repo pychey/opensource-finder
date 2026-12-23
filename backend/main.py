@@ -266,7 +266,7 @@ def chat(request: ChatRequest):
         # 2. Retrieve repositories using hybrid retrieval
         results = hybrid.search(
             retrieval_query,
-            top_k=5
+            top_k=10
         )
 
         documents = hybrid.get_retrieved_documents(results)
